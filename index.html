@@ -2,495 +2,481 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#0b0f19" />
-  <title>Only Used Tesla • Cash Offer Intake (Prototype)</title>
-  <meta name="description" content="Get a cash offer for your Tesla from the Only Used Tesla dealer network. VIN-first intake flow (static prototype)." />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/styles.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Only Used Tesla — Cash Offer Intake (Demo)</title>
+  <meta name="description" content="Mobile-first cash offer intake flow for Tesla sellers and dealers." />
+  <link rel="stylesheet" href="./styles.css" />
 </head>
 
 <body>
-  <!-- Utility bar (matches public site vibe) -->
-  <div class="utilbar" role="navigation" aria-label="Utility">
-    <div class="wrap utilbar__inner">
-      <div class="utilbar__spacer"></div>
-      <div class="utilbar__links">
-        <a href="#" class="utilbar__link">Make Payment Online</a>
-        <a href="#" class="utilbar__link">Get Your Tesla Report</a>
-        <a href="#" class="utilbar__link">Blog</a>
-        <a href="#" class="utilbar__link">Contact Us</a>
-        <a href="#" class="utilbar__link">Visit Our UK Site 🇬🇧</a>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">⚡</div>
+        <div class="brand-text">
+          <div class="brand-title">Only Used Tesla</div>
+          <div class="brand-subtitle">Cash Offer Intake (Demo)</div>
+        </div>
       </div>
-    </div>
-  </div>
 
-  <!-- Main site header -->
-  <header class="siteHeader" role="banner">
-    <div class="wrap siteHeader__inner">
-      <a class="brand" href="#" aria-label="Only Used Tesla home">
-        <span class="brand__mark" aria-hidden="true">
-          <!-- simple inline logo mark -->
-          <svg viewBox="0 0 64 64" width="26" height="26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <rect x="8" y="8" width="48" height="48" rx="12" stroke="currentColor" stroke-width="4"/>
-            <path d="M20 28h24M32 20v24" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
-          </svg>
-        </span>
-        <span class="brand__text">
-          <span class="brand__name">ONLY USED TESLA</span>
-        </span>
-      </a>
-
-      <button class="navToggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="siteNav">
-        <span></span><span></span><span></span>
-      </button>
-
-      <nav class="siteNav" id="siteNav" aria-label="Primary">
-        <a class="siteNav__link" href="#">Used Tesla For Sale</a>
-        <a class="siteNav__link" href="#">Sell My Tesla</a>
-        <a class="siteNav__link isActive" href="#start">Get Cash Offer</a>
-        <a class="siteNav__link" href="#">Connect</a>
-        <a class="siteNav__link" href="#">PAY-OUT</a>
-
-        <div class="siteNav__actions">
-          <a class="btn btn--outline btn--sm" href="#">Dealers</a>
-          <a class="btn btn--primary btn--sm" href="#">Login/Register</a>
+      <div class="progress-wrap" aria-label="Progress">
+        <div class="progress-meta">
+          <span id="progressText">Step 1 of 6</span>
+          <span id="progressHint" class="muted">~2 minutes</span>
         </div>
-      </nav>
-    </div>
-  </header>
-
-  <main>
-    <!-- Hero: VIN-first entry (the main polish you're asking for) -->
-    <section class="hero" id="start" aria-label="Cash offer start">
-      <div class="wrap hero__inner">
-        <div class="hero__copy">
-          <h1>Get a cash offer for your Tesla.</h1>
-          <p class="hero__sub">
-            Enter your VIN to start. This service routes your Tesla to a <strong>dealer buyer network</strong>.
-            Offers come from participating dealers — not from Only Used Tesla directly.
-          </p>
-
-          <div class="hero__badges" role="list" aria-label="Highlights">
-            <div class="badge" role="listitem">≤ 30 min response</div>
-            <div class="badge" role="listitem">$0 upfront fees</div>
-            <div class="badge" role="listitem">VIN required for appraisal</div>
-          </div>
-
-          <div class="vinPanel" role="region" aria-label="VIN entry panel">
-            <div class="vinPanel__top">
-              <div class="vinPanel__label">VIN</div>
-              <a class="vinPanel__help" href="#vinHelp" id="vinHelpLink">Where is my VIN?</a>
-            </div>
-
-            <form class="vinPanel__form" id="heroVinForm">
-              <input
-                id="heroVin"
-                class="vinPanel__input"
-                inputmode="latin-prose"
-                autocomplete="off"
-                autocapitalize="characters"
-                spellcheck="false"
-                placeholder="Enter 17‑digit VIN"
-                aria-label="Vehicle Identification Number"
-                maxlength="17"
-              />
-
-              <button type="button" class="btn btn--ghost btn--sm" id="heroPasteBtn">Paste</button>
-              <button type="button" class="btn btn--ghost btn--sm" id="heroScanBtn">Scan</button>
-              <button type="submit" class="btn btn--primary">Get started</button>
-            </form>
-
-            <div class="vinPanel__meta">
-              <div class="vinPanel__hint" id="heroVinHint">Tip: long‑press → Paste, or use Scan.</div>
-              <div class="vinPanel__decode" id="heroVinDecode" aria-live="polite"></div>
-              <div class="fieldError" id="heroVinError" role="alert" aria-live="polite"></div>
-            </div>
-          </div>
-
-          <p class="hero__fine">
-            Independent Tesla community business since 2017 • Founded by Adam Qureshi
-          </p>
-
-          <a class="hero__skip" href="#intake">Skip to intake form ↓</a>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div id="progressBar" class="progress-bar"></div>
         </div>
+      </div>
+    </header>
 
-        <div class="hero__sideCard" aria-label="What you’ll need">
+    <main class="main">
+      <form id="cashOfferForm" novalidate>
+        <!-- STEP 0: Seller type -->
+        <section class="step" data-step="0">
+          <h1>Get a cash offer</h1>
+          <p class="lead">Pick what best describes you. (This helps route your request to the right buyers.)</p>
+
           <div class="card">
-            <h2 class="card__title">What you’ll need</h2>
-            <ul class="checklist">
-              <li><span class="dot">✓</span> VIN (scan/paste/enter)</li>
-              <li><span class="dot">✓</span> Mileage + ZIP</li>
-              <li><span class="dot">✓</span> Title or lienholder (if financed)</li>
-              <li><span class="dot">✓</span> Photos (tires & windshield matter)</li>
-              <li><span class="dot">✓</span> Optional: proof of competing offer</li>
-            </ul>
-            <div class="card__hr"></div>
-            <p class="card__fine">
-              Dealers typically copy the VIN into their appraisal system first — that's why we start with VIN.
+            <fieldset class="segmented" aria-label="Seller type">
+              <legend class="sr-only">Seller type</legend>
+
+              <label class="segmented-item">
+                <input type="radio" name="sellerType" value="private" required />
+                <span class="segmented-label">
+                  <span class="segmented-title">Private seller</span>
+                  <span class="segmented-desc">I own the Tesla and want a cash offer.</span>
+                </span>
+              </label>
+
+              <label class="segmented-item">
+                <input type="radio" name="sellerType" value="dealer" />
+                <span class="segmented-label">
+                  <span class="segmented-title">Dealer / wholesaler</span>
+                  <span class="segmented-desc">I’m moving a trade-in or inventory unit.</span>
+                </span>
+              </label>
+            </fieldset>
+
+            <div class="mini-trust">
+              <span class="pill">Independent since 2017</span>
+              <span class="pill">Founded by Adam Qureshi</span>
+              <span class="pill">No upfront fees</span>
+            </div>
+          </div>
+
+          <div class="tip">
+            <strong>Tip:</strong> Dealers make offers faster when the VIN + mileage + ZIP + photos are accurate.
+          </div>
+        </section>
+
+        <!-- STEP 1: VIN -->
+        <section class="step" data-step="1" hidden>
+          <h1>Vehicle VIN</h1>
+          <p class="lead">Dealers need the <strong>17‑digit VIN</strong> to appraise instantly.</p>
+
+          <div class="card">
+            <label class="field">
+              <span class="label">VIN (required)</span>
+              <input
+                id="vin"
+                name="vin"
+                type="text"
+                inputmode="text"
+                autocapitalize="characters"
+                autocomplete="off"
+                spellcheck="false"
+                maxlength="20"
+                placeholder="e.g., 5YJ3E1EA7KF123456"
+                required
+              />
+              <span id="vinHelp" class="help">Look at the driver-side windshield or door jamb.</span>
+              <span id="vinStatus" class="status" aria-live="polite"></span>
+            </label>
+
+            <div class="actions-row">
+              <button type="button" class="btn secondary" id="pasteVinBtn">Paste</button>
+              <button type="button" class="btn secondary" id="scanVinBtn">Scan</button>
+              <label class="btn secondary file-btn">
+                VIN photo
+                <input id="vinPhoto" name="vinPhoto" type="file" accept="image/*" capture="environment" />
+              </label>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="grid-2">
+              <label class="field">
+                <span class="label">Detected make</span>
+                <input id="make" name="make" type="text" value="Tesla" readonly />
+              </label>
+
+              <label class="field">
+                <span class="label">Detected year</span>
+                <input id="year" name="year" type="text" placeholder="—" readonly />
+              </label>
+            </div>
+
+            <label class="field">
+              <span class="label">Model</span>
+              <select id="model" name="model" required>
+                <option value="" selected disabled>Select model</option>
+                <option>Model S</option>
+                <option>Model 3</option>
+                <option>Model X</option>
+                <option>Model Y</option>
+                <option>Cybertruck</option>
+                <option>Roadster</option>
+                <option>Other / Not sure</option>
+              </select>
+              <span class="help">If you’re not sure, pick “Other”. VIN still matters most.</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- STEP 2: Basics -->
+        <section class="step" data-step="2" hidden>
+          <h1>Basics</h1>
+          <p class="lead">Where is the car and how many miles?</p>
+
+          <div class="card">
+            <div class="grid-2">
+              <label class="field">
+                <span class="label">Mileage (required)</span>
+                <input id="mileage" name="mileage" type="number" inputmode="numeric" min="0" step="1" placeholder="e.g., 45210" required />
+              </label>
+
+              <label class="field">
+                <span class="label">ZIP code (required)</span>
+                <input id="zip" name="zip" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="10" placeholder="e.g., 90210" required />
+              </label>
+            </div>
+
+            <div class="actions-row">
+              <button type="button" class="btn secondary" id="useLocationBtn">Use my location</button>
+              <span id="locationStatus" class="status" aria-live="polite"></span>
+            </div>
+
+            <div class="divider"></div>
+
+            <label class="field">
+              <span class="label">Is it drivable?</span>
+              <div class="toggle">
+                <input id="drivable" name="drivable" type="checkbox" checked />
+                <label for="drivable">Yes, it drives</label>
+              </div>
+              <span class="help">Non-drivable cars may need towing and affect offers.</span>
+            </label>
+
+            <label class="field" id="dealerLocationBlock" hidden>
+              <span class="label">If dealer: vehicle is at a different ZIP?</span>
+              <input id="vehicleZipOverride" name="vehicleZipOverride" type="text" inputmode="numeric" maxlength="10" placeholder="Enter different vehicle ZIP (optional)" />
+            </label>
+          </div>
+        </section>
+
+        <!-- STEP 3: Title / Loan -->
+        <section class="step" data-step="3" hidden>
+          <h1>Title & payoff</h1>
+          <p class="lead">This affects how quickly a dealer can close.</p>
+
+          <div class="card">
+            <fieldset class="radio-list">
+              <legend class="label">Title status (required)</legend>
+
+              <label class="radio-item">
+                <input type="radio" name="titleStatus" value="title_in_hand" required />
+                <span><strong>Title in hand</strong> — ready to sign over.</span>
+              </label>
+
+              <label class="radio-item">
+                <input type="radio" name="titleStatus" value="financed" />
+                <span><strong>Financed</strong> — there’s a loan/payoff.</span>
+              </label>
+
+              <label class="radio-item">
+                <input type="radio" name="titleStatus" value="leased" />
+                <span><strong>Leased</strong> — lease buyout may apply.</span>
+              </label>
+
+              <label class="radio-item">
+                <input type="radio" name="titleStatus" value="other" />
+                <span><strong>Other / unsure</strong></span>
+              </label>
+            </fieldset>
+
+            <div id="lienFields" class="stack" hidden>
+              <label class="field">
+                <span class="label">Lienholder / Bank (required for financed/leased)</span>
+                <input id="lienholder" name="lienholder" type="text" placeholder="e.g., Chase, US Bank, Wells Fargo" />
+              </label>
+
+              <div class="grid-2">
+                <label class="field">
+                  <span class="label">Payoff amount (optional)</span>
+                  <input id="payoffAmount" name="payoffAmount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g., 24500" />
+                </label>
+
+                <label class="field">
+                  <span class="label">Have payoff letter?</span>
+                  <select id="payoffLetter" name="payoffLetter">
+                    <option value="no" selected>No / not sure</option>
+                    <option value="yes">Yes</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <label class="field" id="titleNoteBlock" hidden>
+              <span class="label">Notes (optional)</span>
+              <textarea id="titleNotes" name="titleNotes" rows="3" placeholder="Anything dealers should know about title/payoff?"></textarea>
+            </label>
+
+            <div class="tip">
+              <strong>Good to know:</strong> Dealers can buy financed cars — we just need the lienholder to handle payoff correctly.
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 4: Condition -->
+        <section class="step" data-step="4" hidden>
+          <h1>Condition</h1>
+          <p class="lead">Quick check — accuracy helps you get a clean offer.</p>
+
+          <div class="card">
+            <fieldset class="check-list">
+              <legend class="label">Check any that apply</legend>
+
+              <label class="check-item"><input type="checkbox" name="issues" value="body_damage" /> Body damage / dents</label>
+              <label class="check-item"><input type="checkbox" name="issues" value="scratches_paint" /> Scratches / paint issues</label>
+              <label class="check-item"><input type="checkbox" name="issues" value="windshield_damage" /> Windshield chip/crack</label>
+              <label class="check-item"><input type="checkbox" name="issues" value="wheel_rash" /> Wheel rash</label>
+              <label class="check-item"><input type="checkbox" name="issues" value="tires_need_replacement" /> Tires need replacement soon</label>
+              <label class="check-item"><input type="checkbox" name="issues" value="interior_wear" /> Interior wear/tear</label>
+              <label class="check-item"><input type="checkbox" name="issues" value="warning_lights" /> Warning lights / mechanical issue</label>
+              <label class="check-item"><input type="checkbox" name="issues" value="accident_history" /> Accident history (known)</label>
+              <label class="check-item"><input type="checkbox" name="issues" value="salvage_rebuilt" /> Salvage / rebuilt / flood title</label>
+            </fieldset>
+
+            <div class="divider"></div>
+
+            <label class="field">
+              <span class="label">Tire condition (required)</span>
+              <select id="tireCondition" name="tireCondition" required>
+                <option value="" selected disabled>Select one</option>
+                <option value="new">New / like new</option>
+                <option value="good">Good</option>
+                <option value="ok">OK (needs soon)</option>
+                <option value="needs_now">Needs replacement now</option>
+              </select>
+              <span class="help">Tires matter a lot — Tesla tires can be expensive for dealers.</span>
+            </label>
+
+            <label class="field">
+              <span class="label">Anything else? (optional)</span>
+              <textarea id="conditionNotes" name="conditionNotes" rows="3" placeholder="Extra notes (mods, service, issues, etc.)"></textarea>
+            </label>
+
+            <label class="field">
+              <div class="toggle">
+                <input id="attest" name="attest" type="checkbox" required />
+                <label for="attest"><strong>I confirm this is accurate to the best of my knowledge.</strong></label>
+              </div>
+            </label>
+          </div>
+        </section>
+
+        <!-- STEP 5: Media + Offer + Contact -->
+        <section class="step" data-step="5" hidden>
+          <h1>Photos, offers, and contact</h1>
+          <p class="lead">Clear photos usually mean higher offers.</p>
+
+          <div class="card">
+            <h2 class="section-title">Photos (at least 4)</h2>
+
+            <div class="media-uploader">
+              <label class="btn secondary file-btn">
+                Add photos
+                <input id="photos" name="photos" type="file" accept="image/*" multiple />
+              </label>
+
+              <label class="btn secondary file-btn">
+                Add walkaround video (optional)
+                <input id="video" name="video" type="file" accept="video/*" />
+              </label>
+            </div>
+
+            <div id="photoCount" class="status" aria-live="polite"></div>
+            <div id="photoPreview" class="thumb-grid" aria-label="Photo preview"></div>
+
+            <div class="tip">
+              <strong>Best set:</strong> Front 3/4, rear 3/4, odometer, tire close-up. Add damage close-ups if any.
+            </div>
+
+            <div class="divider"></div>
+
+            <h2 class="section-title">Beat my offer (optional)</h2>
+            <label class="field">
+              <span class="label">Do you already have an offer you want dealers to beat?</span>
+              <select id="hasOfferToBeat" name="hasOfferToBeat">
+                <option value="no" selected>No</option>
+                <option value="yes">Yes</option>
+              </select>
+            </label>
+
+            <div id="offerToBeatFields" class="stack" hidden>
+              <div class="grid-2">
+                <label class="field">
+                  <span class="label">Offer source</span>
+                  <select id="offerSource" name="offerSource">
+                    <option value="CarMax">CarMax</option>
+                    <option value="Carvana">Carvana</option>
+                    <option value="Tesla">Tesla</option>
+                    <option value="Local Dealer">Local Dealer</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </label>
+
+                <label class="field">
+                  <span class="label">Offer amount (required)</span>
+                  <input id="offerAmount" name="offerAmount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g., 31200" />
+                </label>
+              </div>
+
+              <label class="field">
+                <span class="label">Upload proof (required)</span>
+                <input id="offerProof" name="offerProof" type="file" accept="image/*,application/pdf" />
+                <span class="help">Screenshot, photo, or PDF of the appraisal/offer.</span>
+              </label>
+            </div>
+
+            <div class="divider"></div>
+
+            <h2 class="section-title">Contact</h2>
+
+            <div id="dealerFields" class="stack" hidden>
+              <div class="grid-2">
+                <label class="field">
+                  <span class="label">Dealership name (required)</span>
+                  <input id="dealershipName" name="dealershipName" type="text" placeholder="e.g., ABC Auto Group" />
+                </label>
+                <label class="field">
+                  <span class="label">Dealership ZIP (required)</span>
+                  <input id="dealershipZip" name="dealershipZip" type="text" inputmode="numeric" maxlength="10" placeholder="e.g., 10001" />
+                </label>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <label class="field">
+                <span class="label">Full name (required)</span>
+                <input id="fullName" name="fullName" type="text" autocomplete="name" required />
+              </label>
+
+              <label class="field">
+                <span class="label">Mobile phone (required)</span>
+                <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="e.g., (555) 123-4567" required />
+              </label>
+            </div>
+
+            <label class="field">
+              <span class="label">Email (optional)</span>
+              <input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" />
+            </label>
+
+            <label class="field">
+              <span class="label">Preferred contact</span>
+              <select id="preferredContact" name="preferredContact">
+                <option value="sms" selected>Text (fastest)</option>
+                <option value="call">Call</option>
+                <option value="email">Email</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <div class="toggle">
+                <input id="smsConsent" name="smsConsent" type="checkbox" checked />
+                <label for="smsConsent">Text me offer updates about this request.</label>
+              </div>
+            </label>
+
+            <div class="divider"></div>
+
+            <button id="submitBtn" type="submit" class="btn primary">Get My Cash Offer</button>
+
+            <p class="fineprint">
+              Demo only. Wire this up to your backend (POST /api/leads) to notify dealers and open secure chat.
             </p>
           </div>
-        </div>
-      </div>
+        </section>
 
-      <div class="hero__fade" aria-hidden="true"></div>
-    </section>
+        <!-- STEP 6: Success -->
+        <section class="step" data-step="6" hidden>
+          <h1>Request received ✅</h1>
+          <p class="lead">Your cash-offer request has been prepared in dealer-ready format.</p>
 
-    <!-- Intake wizard -->
-    <section class="intake" id="intake" aria-label="Cash offer intake wizard">
-      <div class="wrap">
-        <div class="wizardShell" id="wizardShell">
-          <div class="wizardTop">
-            <div class="wizardTop__left">
-              <div class="wizardTitle">Cash Offer Intake</div>
-              <div class="wizardStepLabel" id="stepLabel">Step 1 of 6</div>
+          <div class="card">
+            <div class="success-grid">
+              <div>
+                <h2 class="section-title">What happens next</h2>
+                <ol class="list">
+                  <li>We match your Tesla to nearby buyers first.</li>
+                  <li>Dealers review VIN + miles + photos and send offers.</li>
+                  <li>You choose the best offer and schedule pickup.</li>
+                </ol>
+
+                <div class="mini-trust">
+                  <span class="pill">Only Used Tesla</span>
+                  <span class="pill">Independent since 2017</span>
+                  <span class="pill">Founded by Adam Qureshi</span>
+                </div>
+              </div>
+
+              <div>
+                <h2 class="section-title">Your lead JSON</h2>
+                <pre id="resultJson" class="code" aria-label="Result JSON"></pre>
+                <div class="actions-row">
+                  <button type="button" class="btn secondary" id="copyJsonBtn">Copy JSON</button>
+                  <button type="button" class="btn secondary" id="downloadJsonBtn">Download .json</button>
+                  <button type="button" class="btn ghost" id="startOverBtn">Start over</button>
+                </div>
+              </div>
             </div>
-            <div class="wizardTop__right">
-              <div class="progress" aria-label="Progress">
-                <div class="progress__bar" id="progressBar"></div>
-              </div>
-            </div>
           </div>
+        </section>
+      </form>
+    </main>
 
-          <!-- Steps -->
-          <div class="steps">
-            <!-- STEP 1: VIN -->
-            <section class="step" data-step="vin">
-              <h3>Enter VIN</h3>
-              <p class="muted">Dealers need VIN to appraise instantly.</p>
+    <!-- Bottom navigation (Back / Next) -->
+    <nav class="bottom-nav" aria-label="Form navigation">
+      <button type="button" class="btn ghost" id="backBtn">Back</button>
+      <button type="button" class="btn primary" id="nextBtn">Next</button>
+    </nav>
 
-              <label class="field">
-                <span class="field__label">VIN (required)</span>
-                <input
-                  id="vinInput"
-                  class="input"
-                  inputmode="latin-prose"
-                  autocomplete="off"
-                  autocapitalize="characters"
-                  spellcheck="false"
-                  placeholder="17‑digit VIN"
-                  maxlength="17"
-                />
-              </label>
+    <!-- Toast -->
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  </div>
 
-              <div class="row">
-                <button class="btn btn--ghost" type="button" id="pasteVinBtn">Paste</button>
-                <button class="btn btn--ghost" type="button" id="scanVinBtn">Scan</button>
-                <button class="btn btn--outline" type="button" id="demoVinBtn">Use demo VIN</button>
-              </div>
-
-              <div class="helper">
-                <div class="decode" id="vinDecode" aria-live="polite"></div>
-                <div class="fieldError" id="vinError" role="alert" aria-live="polite"></div>
-              </div>
-            </section>
-
-            <!-- STEP 2: Basics -->
-            <section class="step" data-step="basics" hidden>
-              <h3>Basics</h3>
-              <p class="muted">Mileage + ZIP helps dealers price pickup & demand.</p>
-
-              <div class="grid2">
-                <label class="field">
-                  <span class="field__label">Mileage (required)</span>
-                  <input id="milesInput" class="input" inputmode="numeric" placeholder="e.g. 45210" />
-                </label>
-
-                <label class="field">
-                  <span class="field__label">ZIP code (required)</span>
-                  <input id="zipInput" class="input" inputmode="numeric" placeholder="e.g. 90210" maxlength="10" />
-                </label>
-              </div>
-
-              <label class="field">
-                <span class="field__label">Seller type</span>
-                <div class="segmented" role="radiogroup" aria-label="Seller type">
-                  <button type="button" class="segmented__btn isActive" data-seller="private">Private seller</button>
-                  <button type="button" class="segmented__btn" data-seller="dealer">Dealer / trade‑in</button>
-                </div>
-              </label>
-
-              <label class="field">
-                <span class="field__label">Is the car drivable?</span>
-                <div class="segmented" role="radiogroup" aria-label="Drivable">
-                  <button type="button" class="segmented__btn isActive" data-drivable="yes">Yes</button>
-                  <button type="button" class="segmented__btn" data-drivable="no">No</button>
-                </div>
-              </label>
-
-              <div class="fieldError" id="basicsError" role="alert" aria-live="polite"></div>
-            </section>
-
-            <!-- STEP 3: Title/Loan -->
-            <section class="step" data-step="ownership" hidden>
-              <h3>Title & Loan</h3>
-              <p class="muted">Dealers can buy financed cars — we just need lienholder info.</p>
-
-              <div class="radioList" id="titleStatusList" role="radiogroup" aria-label="Title status">
-                <label class="radio">
-                  <input type="radio" name="titleStatus" value="title_in_hand" />
-                  <span>Title in hand</span>
-                </label>
-                <label class="radio">
-                  <input type="radio" name="titleStatus" value="financed" />
-                  <span>Financed (loan)</span>
-                </label>
-                <label class="radio">
-                  <input type="radio" name="titleStatus" value="leased" />
-                  <span>Leased</span>
-                </label>
-                <label class="radio">
-                  <input type="radio" name="titleStatus" value="unsure" />
-                  <span>Other / unsure</span>
-                </label>
-              </div>
-
-              <div id="lienWrap" class="conditional" hidden>
-                <label class="field">
-                  <span class="field__label">Lienholder / Bank (required)</span>
-                  <input id="lienholderInput" class="input" placeholder="e.g. Chase, Wells Fargo" />
-                </label>
-
-                <div class="grid2">
-                  <label class="field">
-                    <span class="field__label">Payoff amount (optional)</span>
-                    <input id="payoffInput" class="input" inputmode="decimal" placeholder="e.g. 21500" />
-                  </label>
-
-                  <label class="field">
-                    <span class="field__label">Payoff letter available?</span>
-                    <div class="segmented" role="radiogroup" aria-label="Payoff letter">
-                      <button type="button" class="segmented__btn isActive" data-payoffletter="no">No</button>
-                      <button type="button" class="segmented__btn" data-payoffletter="yes">Yes</button>
-                    </div>
-                  </label>
-                </div>
-              </div>
-
-              <div class="fieldError" id="ownershipError" role="alert" aria-live="polite"></div>
-            </section>
-
-            <!-- STEP 4: Condition -->
-            <section class="step" data-step="condition" hidden>
-              <h3>Condition</h3>
-              <p class="muted">Be honest — surprises usually reduce offers later.</p>
-
-              <label class="field">
-                <span class="field__label">Tire condition (required)</span>
-                <select id="tireSelect" class="input">
-                  <option value="">Select…</option>
-                  <option value="new">New / like new</option>
-                  <option value="good">Good</option>
-                  <option value="ok">OK (will need soon)</option>
-                  <option value="needs_now">Needs replacement now</option>
-                </select>
-              </label>
-
-              <div class="checks">
-                <label class="check"><input type="checkbox" value="body_damage" /> Body damage / dents</label>
-                <label class="check"><input type="checkbox" value="scratches" /> Scratches / paint issues</label>
-                <label class="check"><input type="checkbox" value="windshield_damage" /> Windshield chip/crack</label>
-                <label class="check"><input type="checkbox" value="wheel_rash" /> Wheel rash</label>
-                <label class="check"><input type="checkbox" value="interior_wear" /> Interior wear/tear</label>
-                <label class="check"><input type="checkbox" value="warning_lights" /> Warning lights / mechanical issue</label>
-                <label class="check"><input type="checkbox" value="accident_history" /> Accident history (known)</label>
-                <label class="check"><input type="checkbox" value="salvage" /> Salvage / rebuilt title</label>
-              </div>
-
-              <label class="attest">
-                <input id="attestInput" type="checkbox" />
-                <span>I confirm this is accurate to the best of my knowledge.</span>
-              </label>
-
-              <div class="fieldError" id="conditionError" role="alert" aria-live="polite"></div>
-            </section>
-
-            <!-- STEP 5: Photos / Video + optional competing offer -->
-            <section class="step" data-step="media" hidden>
-              <h3>Photos & Offer (optional)</h3>
-              <p class="muted">Dealers move fastest with clear photos. Tires & windshield matter.</p>
-
-              <label class="field">
-                <span class="field__label">Upload photos (4+ required)</span>
-                <input id="photosInput" class="input" type="file" accept="image/*" multiple />
-              </label>
-              <div class="thumbs" id="photoThumbs"></div>
-
-              <label class="field">
-                <span class="field__label">Upload walkaround video (optional)</span>
-                <input id="videoInput" class="input" type="file" accept="video/*" />
-              </label>
-
-              <div class="cardSmall">
-                <div class="cardSmall__title">Trying to beat an existing offer?</div>
-                <div class="segmented" role="radiogroup" aria-label="Has competing offer">
-                  <button type="button" class="segmented__btn isActive" data-hasoffer="no">No</button>
-                  <button type="button" class="segmented__btn" data-hasoffer="yes">Yes</button>
-                </div>
-
-                <div id="offerWrap" class="conditional" hidden>
-                  <div class="grid2">
-                    <label class="field">
-                      <span class="field__label">Offer source</span>
-                      <select id="offerSource" class="input">
-                        <option value="">Select…</option>
-                        <option value="carmax">CarMax</option>
-                        <option value="carvana">Carvana</option>
-                        <option value="tesla">Tesla trade-in</option>
-                        <option value="dealer">Local dealer</option>
-                        <option value="other">Other</option>
-                      </select>
-                    </label>
-
-                    <label class="field">
-                      <span class="field__label">Offer amount (required)</span>
-                      <input id="offerAmount" class="input" inputmode="decimal" placeholder="e.g. 31200" />
-                    </label>
-                  </div>
-
-                  <label class="field">
-                    <span class="field__label">Upload proof (required)</span>
-                    <input id="offerProof" class="input" type="file" accept="image/*,application/pdf" />
-                  </label>
-                </div>
-              </div>
-
-              <div class="fieldError" id="mediaError" role="alert" aria-live="polite"></div>
-            </section>
-
-            <!-- STEP 6: Contact -->
-            <section class="step" data-step="contact" hidden>
-              <h3>Contact</h3>
-              <p class="muted">Where should dealers send offers?</p>
-
-              <label class="field">
-                <span class="field__label">Full name (required)</span>
-                <input id="nameInput" class="input" autocomplete="name" placeholder="Your name" />
-              </label>
-
-              <label class="field">
-                <span class="field__label">Mobile phone (required)</span>
-                <input id="phoneInput" class="input" inputmode="tel" autocomplete="tel" placeholder="(555) 123‑4567" />
-              </label>
-
-              <label class="field">
-                <span class="field__label">Email (optional)</span>
-                <input id="emailInput" class="input" inputmode="email" autocomplete="email" placeholder="you@email.com" />
-              </label>
-
-              <label class="attest">
-                <input id="smsConsent" type="checkbox" checked />
-                <span>Text me updates about this request.</span>
-              </label>
-
-              <div class="fieldError" id="contactError" role="alert" aria-live="polite"></div>
-            </section>
-
-            <!-- REVIEW -->
-            <section class="step" data-step="review" hidden>
-              <h3>Review</h3>
-              <p class="muted">This is a static prototype. Submit shows the payload your backend can expect.</p>
-
-              <div class="reviewCard">
-                <div class="reviewRow"><span class="muted">VIN</span><span id="rVin">—</span></div>
-                <div class="reviewRow"><span class="muted">Decoded</span><span id="rDecoded">—</span></div>
-                <div class="reviewRow"><span class="muted">Mileage</span><span id="rMiles">—</span></div>
-                <div class="reviewRow"><span class="muted">ZIP</span><span id="rZip">—</span></div>
-                <div class="reviewRow"><span class="muted">Title</span><span id="rTitle">—</span></div>
-                <div class="reviewRow"><span class="muted">Issues</span><span id="rIssues">—</span></div>
-                <div class="reviewRow"><span class="muted">Photos</span><span id="rPhotos">—</span></div>
-                <div class="reviewRow"><span class="muted">Offer to beat</span><span id="rOffer">—</span></div>
-                <div class="reviewRow"><span class="muted">Contact</span><span id="rContact">—</span></div>
-              </div>
-
-              <div class="jsonCard">
-                <div class="jsonTop">
-                  <div class="jsonTitle">Lead JSON</div>
-                  <div class="jsonActions">
-                    <button type="button" class="btn btn--ghost btn--sm" id="copyJsonBtn">Copy</button>
-                    <button type="button" class="btn btn--ghost btn--sm" id="downloadJsonBtn">Download</button>
-                  </div>
-                </div>
-                <pre class="json" id="jsonOut"></pre>
-              </div>
-
-              <div class="fieldError" id="reviewError" role="alert" aria-live="polite"></div>
-            </section>
-
-            <!-- SUCCESS -->
-            <section class="step" data-step="success" hidden>
-              <div class="successCard successRing">
-                <div class="successIcon" aria-hidden="true">✓</div>
-                <h3>Request received</h3>
-                <p>We’re matching you with nearby Tesla buyers first. In production, offers would arrive via chat/SMS.</p>
-                <div class="row">
-                  <button class="btn btn--primary" type="button" id="restartBtn">Start new request</button>
-                  <a class="btn btn--outline" href="#start">Back to top</a>
-                </div>
-                <p class="muted small">Only Used Tesla • Independent since 2017</p>
-              </div>
-            </section>
-          </div>
-
-          <!-- Bottom actions -->
-          <div class="actionBar" id="actionBar">
-            <button class="btn btn--ghost" type="button" id="backBtn" disabled>Back</button>
-            <div class="actionBar__spacer"></div>
-            <button class="btn btn--primary" type="button" id="nextBtn">Next</button>
-          </div>
-        </div>
+  <!-- Scan VIN dialog -->
+  <dialog id="scanDialog" class="dialog">
+    <form method="dialog" class="dialog-inner">
+      <div class="dialog-head">
+        <h2 class="dialog-title">Scan VIN</h2>
+        <button class="btn ghost" value="cancel" aria-label="Close scan dialog">Close</button>
       </div>
-    </section>
 
-    <!-- Simple VIN help dialog -->
-    <dialog class="dialog" id="vinHelp">
-      <div class="dialog__inner">
-        <div class="dialog__title">Where to find your VIN</div>
-        <ul class="dialog__list">
-          <li>Driver‑side windshield (visible from outside)</li>
-          <li>Driver door jamb sticker</li>
-          <li>Registration / insurance documents</li>
-          <li>Tesla app / account documents (if available)</li>
-        </ul>
-        <div class="row">
-          <button class="btn btn--primary" id="closeVinHelp" type="button">Got it</button>
-        </div>
+      <div class="dialog-body">
+        <video id="scanVideo" playsinline autoplay muted></video>
+        <div class="help">Point your camera at the VIN barcode (often Code 39). If scanning isn’t supported on your device, use Paste or VIN photo.</div>
+        <div id="scanStatus" class="status" aria-live="polite"></div>
       </div>
-    </dialog>
 
-    <!-- Scanner dialog (BarcodeDetector supported browsers) -->
-    <dialog class="dialog" id="scanDialog">
-      <div class="dialog__inner">
-        <div class="dialog__title">Scan VIN</div>
-        <p class="muted small">Aim at the barcode (door jamb sticker works best). If scan isn't supported, paste or type VIN.</p>
-        <div class="scanBox">
-          <video id="scanVideo" autoplay playsinline muted></video>
-          <div class="scanHint">Point camera at VIN barcode</div>
-        </div>
-        <div class="row">
-          <button class="btn btn--ghost" type="button" id="scanCloseBtn">Close</button>
-        </div>
-        <div class="fieldError" id="scanError" role="alert" aria-live="polite"></div>
+      <div class="dialog-foot">
+        <button id="stopScanBtn" class="btn secondary" value="cancel" type="button">Stop scanning</button>
       </div>
-    </dialog>
+    </form>
+  </dialog>
 
-  </main>
-
-  <footer class="footer">
-    <div class="wrap footer__inner">
-      <div class="footer__left">
-        <div class="footer__brand">ONLY USED TESLA</div>
-        <div class="footer__fine">Independent since 2017 • Founded by Adam Qureshi</div>
-      </div>
-      <div class="footer__right">
-        <div class="footer__fine" id="yearLine"></div>
-        <div class="footer__fine">Disclaimer: Not affiliated with Tesla, Inc. “Tesla” is a trademark of Tesla, Inc.</div>
-      </div>
-    </div>
-  </footer>
-
-  <script src="assets/app.js"></script>
+  <script src="./app.js"></script>
 </body>
 </html>
