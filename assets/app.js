@@ -1,732 +1,762 @@
-(function () {
-  const $ = (sel, root = document) => root.querySelector(sel);
-  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+/* Only Used Tesla – Cash Offer Intake (Prototype)
+   - No backend
+   - Saves form values to localStorage
+   - Basic VIN decode (year/make/model) + a demo VIN shortcut
+*/
 
-  // Footer year
-  const yearLine = $('#yearLine');
-  if (yearLine) yearLine.textContent = '© ' + new Date().getFullYear() + ' Only Used Tesla';
+(() => {
+  const STORAGE_KEY = "ONLYUSEDTESLA_CASH_OFFER_V1";
+  const TOTAL_STEPS = 6;
+  const DEMO_VIN = "5YJSA1E58TF554179";
 
-  // Mobile nav
-  const navToggle = $('#navToggle');
-  const siteNav = $('#siteNav');
-  if (navToggle && siteNav) {
-    navToggle.addEventListener('click', () => {
-      const isOpen = siteNav.classList.toggle('isOpen');
-      navToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-    });
-  }
+  const el = (sel, root = document) => root.querySelector(sel);
+  const elAll = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
-  // Dialog helpers
-  const vinHelp = $('#vinHelp');
-  const closeVinHelp = $('#closeVinHelp');
-  const vinHelpLink = $('#vinHelpLink');
-  if (vinHelp && closeVinHelp && vinHelpLink) {
-    vinHelpLink.addEventListener('click', (e) => {
-      e.preventDefault();
-      vinHelp.showModal();
-    });
-    closeVinHelp.addEventListener('click', () => vinHelp.close());
-  }
+  const form = el("#offerForm");
+  const progressBar = el("#progressBar");
+  const stepLabel = el("#stepLabel");
+  const stepHint = el("#stepHint");
+  const backBtn = el("#backBtn");
+  const topBackBtn = el(".topbar__back");
+  const nextBtn = el("#nextBtn");
+  const autosavePill = el("#autosavePill");
 
-  // Wizard elements
-  const wizardShell = $('#wizardShell');
-  const steps = $$('.step');
-  const stepLabel = $('#stepLabel');
-  const progressBar = $('#progressBar');
+  let currentStep = 1;
+  let state = loadState();
 
-  const backBtn = $('#backBtn');
-  const nextBtn = $('#nextBtn');
-
-  const restartBtn = $('#restartBtn');
-
-  // Hero VIN
-  const heroVinForm = $('#heroVinForm');
-  const heroVin = $('#heroVin');
-  const heroVinError = $('#heroVinError');
-  const heroVinDecode = $('#heroVinDecode');
-  const heroPasteBtn = $('#heroPasteBtn');
-  const heroScanBtn = $('#heroScanBtn');
-
-  // Step VIN
-  const vinInput = $('#vinInput');
-  const vinError = $('#vinError');
-  const vinDecode = $('#vinDecode');
-  const pasteVinBtn = $('#pasteVinBtn');
-  const scanVinBtn = $('#scanVinBtn');
-  const demoVinBtn = $('#demoVinBtn');
-
-  // Step Basics
-  const milesInput = $('#milesInput');
-  const zipInput = $('#zipInput');
-  const basicsError = $('#basicsError');
-
-  // Seller type segmented
-  const sellerBtns = $$('.segmented__btn[data-seller]');
-  const drivableBtns = $$('.segmented__btn[data-drivable]');
-
-  // Ownership
-  const ownershipError = $('#ownershipError');
-  const lienWrap = $('#lienWrap');
-  const lienholderInput = $('#lienholderInput');
-  const payoffInput = $('#payoffInput');
-  const payoffLetterBtns = $$('.segmented__btn[data-payoffletter]');
-
-  // Condition
-  const tireSelect = $('#tireSelect');
-  const attestInput = $('#attestInput');
-  const conditionError = $('#conditionError');
-
-  // Media
-  const photosInput = $('#photosInput');
-  const photoThumbs = $('#photoThumbs');
-  const videoInput = $('#videoInput');
-  const mediaError = $('#mediaError');
-  const hasOfferBtns = $$('.segmented__btn[data-hasoffer]');
-  const offerWrap = $('#offerWrap');
-  const offerSource = $('#offerSource');
-  const offerAmount = $('#offerAmount');
-  const offerProof = $('#offerProof');
-
-  // Contact
-  const nameInput = $('#nameInput');
-  const phoneInput = $('#phoneInput');
-  const emailInput = $('#emailInput');
-  const smsConsent = $('#smsConsent');
-  const contactError = $('#contactError');
-
-  // Review
-  const rVin = $('#rVin');
-  const rDecoded = $('#rDecoded');
-  const rMiles = $('#rMiles');
-  const rZip = $('#rZip');
-  const rTitle = $('#rTitle');
-  const rIssues = $('#rIssues');
-  const rPhotos = $('#rPhotos');
-  const rOffer = $('#rOffer');
-  const rContact = $('#rContact');
-
-  const jsonOut = $('#jsonOut');
-  const copyJsonBtn = $('#copyJsonBtn');
-  const downloadJsonBtn = $('#downloadJsonBtn');
-  const reviewError = $('#reviewError');
-
-  // Scanner dialog
-  const scanDialog = $('#scanDialog');
-  const scanVideo = $('#scanVideo');
-  const scanCloseBtn = $('#scanCloseBtn');
-  const scanError = $('#scanError');
-
-  // State
-  const state = {
-    sellerType: 'private',
-    drivable: true,
-    vin: '',
-    decoded: null,
-    mileage: '',
-    zip: '',
-    ownership: {
-      titleStatus: '',
-      lienholder: '',
-      payoffAmount: '',
-      payoffLetter: false
-    },
-    condition: {
-      tireCondition: '',
-      issues: [],
-      attested: false
-    },
-    media: {
-      photosCount: 0,
-      hasVideo: false
-    },
-    competingOffer: {
-      has: false,
-      source: '',
-      amount: '',
-      hasProof: false
-    },
-    contact: {
-      name: '',
-      phone: '',
-      email: '',
-      smsConsent: true
-    },
-    meta: {
-      createdAt: new Date().toISOString(),
-      source: 'static_prototype'
-    }
+  const stepHints = {
+    1: "Start with your VIN (17 characters).",
+    2: "Confirm details and add odometer + financing.",
+    3: "Quick condition picks. Notes are optional.",
+    4: "Optional photos (recommended).",
+    5: "Where should we send your offer?",
+    6: "Review and generate a shareable summary."
   };
 
-  let currentStep = 0; // index in steps array
-  const visibleStepCount = () => steps.filter(s => s.dataset.step !== 'success').length;
-
-  function setError(el, msg) {
-    if (!el) return;
-    el.textContent = msg || '';
+  function normalizeVin(v) {
+    return (v || "").toUpperCase().replace(/\s+/g, "");
   }
 
-  function cleanVin(v) {
-    return (v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 17);
+  function isValidVin(v) {
+    const vin = normalizeVin(v);
+    // VIN excludes I, O, Q
+    return /^[A-HJ-NPR-Z0-9]{17}$/.test(vin);
   }
 
-  function extractVin(text) {
-    const t = (text || '').toUpperCase();
-    const m = t.match(/[A-HJ-NPR-Z0-9]{17}/);
-    return m ? m[0] : '';
-  }
-
-  function decodeTeslaVinBasic(vin) {
-    const v = cleanVin(vin);
-    if (v.length !== 17) return null;
-
-    // Tesla-ish model mapping based on 4th character (common on 5YJ VINs)
-    const modelChar = v[3];
-    const modelMap = {
-      'S': 'Model S',
-      '3': 'Model 3',
-      'X': 'Model X',
-      'Y': 'Model Y',
-      'E': 'Model 3' // seen on some variants
+  function yearFromCode(code) {
+    const map = {
+      A: 2010, B: 2011, C: 2012, D: 2013, E: 2014,
+      F: 2015, G: 2016, H: 2017, J: 2018, K: 2019,
+      L: 2020, M: 2021, N: 2022, P: 2023, R: 2024,
+      S: 2025, T: 2026, V: 2027, W: 2028, X: 2029,
+      Y: 2030
     };
-    const model = modelMap[modelChar] || 'Tesla';
+    return map[code] || "";
+  }
 
-    // Year mapping from 10th character
-    const yearChar = v[9];
-    const yearMap = {
-      A: 2010, B: 2011, C: 2012, D: 2013, E: 2014, F: 2015, G: 2016, H: 2017,
-      J: 2018, K: 2019, L: 2020, M: 2021, N: 2022, P: 2023, R: 2024, S: 2025,
-      T: 2026, V: 2027, W: 2028, X: 2029, Y: 2030
+  function modelFromCode(code) {
+    const map = {
+      S: "Model S",
+      3: "Model 3",
+      X: "Model X",
+      Y: "Model Y",
+      C: "Cybertruck"
     };
-    const year = yearMap[yearChar] || null;
-
-    // Make detection (WMI)
-    const wmi = v.slice(0, 3);
-    const make = (wmi === '5YJ' || wmi === '7SA') ? 'Tesla' : 'Tesla';
-
-    return { make, model, year, vin: v };
+    return map[code] || "Tesla (unknown model)";
   }
 
-  function setDecodeUI(targetEl, decoded) {
-    if (!targetEl) return;
-    if (!decoded) {
-      targetEl.textContent = '';
-      return;
-    }
-    const parts = [];
-    if (decoded.year) parts.push(decoded.year);
-    if (decoded.make) parts.push(decoded.make);
-    if (decoded.model) parts.push(decoded.model);
-    targetEl.textContent = parts.length ? 'Detected: ' + parts.join(' ') : '';
+  function makeFromWmi(wmi) {
+    const teslaWmis = ["5YJ", "7SA", "LRW", "XP7"]; // prototype-level coverage
+    return teslaWmis.includes(wmi) ? "Tesla" : "Unknown";
   }
 
-  function showStep(index) {
-    currentStep = Math.max(0, Math.min(index, steps.length - 1));
-    steps.forEach((s, i) => s.hidden = i !== currentStep);
+  function decodeVin(vinRaw) {
+    const vin = normalizeVin(vinRaw);
 
-    // action bar visibility
-    const stepKey = steps[currentStep].dataset.step;
-    const isSuccess = stepKey === 'success';
-    $('#actionBar').style.display = isSuccess ? 'none' : 'flex';
-
-    // Update back/next labels
-    if (backBtn) backBtn.disabled = currentStep === 0;
-    if (nextBtn) nextBtn.textContent = (stepKey === 'review') ? 'Submit' : 'Next';
-
-    // Update progress (exclude success)
-    const total = visibleStepCount();
-    const stepNumber = Math.min(currentStep + 1, total);
-    if (stepLabel) stepLabel.textContent = `Step ${stepNumber} of ${total}`;
-    if (progressBar) progressBar.style.width = `${Math.round((stepNumber / total) * 100)}%`;
-
-    // When entering review, refresh review + JSON
-    if (stepKey === 'review') {
-      renderReview();
+    // Demo shortcut: fills everything to match your screenshots
+    if (vin === DEMO_VIN) {
+      return {
+        vin,
+        year: 2026,
+        make: "Tesla",
+        model: "Model S",
+        trim: "Model S Long Range",
+        color: "Stealth Grey"
+      };
     }
 
-    // Focus first input for nicer UX
-    const first = steps[currentStep].querySelector('input,select,textarea,button');
-    if (first && typeof first.focus === 'function') {
-      setTimeout(() => first.focus(), 60);
+    if (!isValidVin(vin)) return null;
+
+    const wmi = vin.slice(0, 3);
+    const yearCode = vin[9]; // 10th character
+    const modelCode = vin[3]; // prototype heuristic
+
+    const decoded = {
+      vin,
+      year: yearFromCode(yearCode),
+      make: makeFromWmi(wmi),
+      model: modelFromCode(modelCode),
+      trim: "",
+      color: ""
+    };
+
+    return decoded;
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { __step: 1, photos: {} };
+      const parsed = JSON.parse(raw);
+      return { __step: 1, photos: {}, ...parsed };
+    } catch {
+      return { __step: 1, photos: {} };
     }
   }
 
-  function scrollToWizard() {
-    if (!wizardShell) return;
-    wizardShell.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  function saveState(partial = {}) {
+    state = { ...state, ...partial, __step: currentStep };
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      flashAutosave();
+    } catch {
+      // ignore (storage full / blocked)
+    }
   }
 
-  // Validate per step; update state
-  function validateCurrentStep() {
-    const stepKey = steps[currentStep].dataset.step;
+  let autosaveTimer = null;
+  function flashAutosave() {
+    if (!autosavePill) return;
+    autosavePill.textContent = "Saved";
+    autosavePill.style.opacity = "1";
+    clearTimeout(autosaveTimer);
+    autosaveTimer = setTimeout(() => {
+      autosavePill.textContent = "Autosaved";
+      autosavePill.style.opacity = "0.85";
+    }, 700);
+  }
 
-    if (stepKey === 'vin') {
-      setError(vinError, '');
-      const v = cleanVin(vinInput.value);
-      vinInput.value = v;
-      if (v.length !== 17) {
-        setError(vinError, 'VIN must be 17 characters.');
+  function setError(id, msg) {
+    const e = el("#" + id);
+    if (!e) return;
+    e.textContent = msg || "";
+  }
+
+  function clearStepErrors(step) {
+    const stepEl = el(`.step[data-step="${step}"]`);
+    if (!stepEl) return;
+    elAll(".error", stepEl).forEach(n => (n.textContent = ""));
+  }
+
+  function showStep(step, opts = { scroll: true }) {
+    currentStep = Math.max(1, Math.min(TOTAL_STEPS, step));
+
+    elAll(".step").forEach(s => s.classList.remove("is-active"));
+    const active = el(`.step[data-step="${currentStep}"]`);
+    if (active) active.classList.add("is-active");
+
+    // Update progress UI
+    const pct = Math.round((currentStep / TOTAL_STEPS) * 1000) / 10;
+    progressBar.style.width = pct + "%";
+    const progressWrap = el(".progress");
+    if (progressWrap) progressWrap.setAttribute("aria-valuenow", String(currentStep));
+
+    stepLabel.textContent = `Step ${currentStep} of ${TOTAL_STEPS}`;
+    stepHint.textContent = stepHints[currentStep] || "";
+
+    // Update nav buttons
+    backBtn.disabled = currentStep === 1;
+    if (topBackBtn) topBackBtn.disabled = currentStep === 1;
+
+    if (currentStep === TOTAL_STEPS) {
+      nextBtn.textContent = "Submit";
+    } else {
+      nextBtn.textContent = "Next";
+    }
+
+    updateNextButtonDisabled();
+
+    if (opts.scroll) {
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+
+    // Persist step
+    saveState({});
+    if (currentStep === 6) {
+      buildReview();
+    }
+  }
+
+  function hydrateInputsFromState() {
+    // Simple fields
+    const fields = [
+      "vin", "trim", "color", "odometer",
+      "accident_history", "vehicle_condition", "num_accidents", "num_keys",
+      "notes", "first_name", "last_name", "email", "zip", "phone"
+    ];
+
+    fields.forEach(name => {
+      const input = el(`[name="${name}"]`);
+      if (!input) return;
+      const v = state[name];
+      if (v !== undefined && v !== null && v !== "") input.value = v;
+    });
+
+    // Radio groups
+    const radios = ["financing", "has_damage", "aftermarket", "smoked"];
+    radios.forEach(group => {
+      const v = state[group];
+      if (!v) return;
+      const radio = el(`input[type="radio"][name="${group}"][value="${cssEscape(v)}"]`);
+      if (radio) radio.checked = true;
+    });
+
+    // Interests checkboxes
+    if (Array.isArray(state.interest)) {
+      elAll(`input[type="checkbox"][name="interest"]`).forEach(cb => {
+        cb.checked = state.interest.includes(cb.value);
+      });
+    }
+
+    // Consent
+    if (typeof state.consent === "boolean") {
+      const consent = el("#consent");
+      if (consent) consent.checked = state.consent;
+    }
+
+    // Decoded displays
+    updateVehicleDisplays();
+  }
+
+  function updateVehicleDisplays() {
+    el("#vinDisplay").textContent = state.decoded?.vin || normalizeVin(state.vin) || "—";
+    el("#yearDisplay").textContent = state.decoded?.year || "—";
+    el("#makeDisplay").textContent = state.decoded?.make || "—";
+    el("#modelDisplay").textContent = state.decoded?.model || "—";
+  }
+
+  function readFormIntoState() {
+    const data = new FormData(form);
+
+    const next = {
+      vin: normalizeVin(data.get("vin") || ""),
+      trim: String(data.get("trim") || ""),
+      color: String(data.get("color") || ""),
+      odometer: String(data.get("odometer") || ""),
+      financing: data.get("financing") ? String(data.get("financing")) : "",
+      accident_history: String(data.get("accident_history") || ""),
+      vehicle_condition: String(data.get("vehicle_condition") || ""),
+      num_accidents: String(data.get("num_accidents") || ""),
+      num_keys: String(data.get("num_keys") || ""),
+      has_damage: data.get("has_damage") ? String(data.get("has_damage")) : "",
+      aftermarket: data.get("aftermarket") ? String(data.get("aftermarket")) : "",
+      smoked: data.get("smoked") ? String(data.get("smoked")) : "",
+      notes: String(data.get("notes") || ""),
+      first_name: String(data.get("first_name") || ""),
+      last_name: String(data.get("last_name") || ""),
+      email: String(data.get("email") || ""),
+      zip: String(data.get("zip") || ""),
+      phone: String(data.get("phone") || ""),
+      consent: !!data.get("consent"),
+      interest: data.getAll("interest").map(String)
+    };
+
+    saveState(next);
+  }
+
+  function validateStep(step) {
+    clearStepErrors(step);
+    readFormIntoState();
+
+    if (step === 1) {
+      const vin = normalizeVin(el("#vin").value);
+      if (!isValidVin(vin)) {
+        setError("vinError", "Enter a valid 17-character VIN.");
         return false;
       }
-      state.vin = v;
-      state.decoded = decodeTeslaVinBasic(v) || null;
-      setDecodeUI(vinDecode, state.decoded);
+      // Decode and store
+      const decoded = decodeVin(vin);
+      if (!decoded) {
+        setError("vinError", "That VIN doesn't look valid.");
+        return false;
+      }
+      saveState({ vin, decoded });
+      // Pre-fill optional fields from decode (if present)
+      if (decoded.trim && !state.trim) el("#trim").value = decoded.trim;
+      if (decoded.color && !state.color) el("#color").value = decoded.color;
+      if (decoded.trim && !state.trim) saveState({ trim: decoded.trim });
+      if (decoded.color && !state.color) saveState({ color: decoded.color });
+      updateVehicleDisplays();
       return true;
     }
 
-    if (stepKey === 'basics') {
-      setError(basicsError, '');
-      const miles = (milesInput.value || '').replace(/[^\d]/g, '');
-      const zip = (zipInput.value || '').trim();
-      if (!miles || Number(miles) <= 0) {
-        setError(basicsError, 'Please enter mileage.');
-        return false;
+    if (step === 2) {
+      let ok = true;
+
+      const odo = String(el("#odometer").value || "").trim();
+      if (!/^\d{1,8}$/.test(odo) || Number(odo) <= 0) {
+        setError("odoError", "Enter your mileage as a number (e.g., 24500).");
+        ok = false;
       }
-      if (!zip || zip.length < 5) {
-        setError(basicsError, 'Please enter a valid ZIP code.');
-        return false;
+
+      const financing = el(`input[name="financing"]:checked`);
+      if (!financing) {
+        setError("finError", "Select one.");
+        ok = false;
       }
-      state.mileage = Number(miles);
-      state.zip = zip;
+
+      return ok;
+    }
+
+    if (step === 3) {
+      let ok = true;
+
+      const reqSelects = [
+        { id: "accident_history", err: "accError" },
+        { id: "vehicle_condition", err: "condError" },
+        { id: "num_accidents", err: "numAccError" },
+        { id: "num_keys", err: "keysError" }
+      ];
+      reqSelects.forEach(s => {
+        const v = String(el("#" + s.id).value || "");
+        if (!v) { setError(s.err, "Select one."); ok = false; }
+      });
+
+      const reqRadios = [
+        { name: "has_damage", err: "damageError" },
+        { name: "aftermarket", err: "aftermarketError" },
+        { name: "smoked", err: "smokedError" }
+      ];
+      reqRadios.forEach(r => {
+        const picked = el(`input[name="${r.name}"]:checked`);
+        if (!picked) { setError(r.err, "Select one."); ok = false; }
+      });
+
+      return ok;
+    }
+
+    if (step === 4) {
+      // Photos optional
       return true;
     }
 
-    if (stepKey === 'ownership') {
-      setError(ownershipError, '');
-      const checked = $('input[name="titleStatus"]:checked');
-      if (!checked) {
-        setError(ownershipError, 'Select a title status.');
-        return false;
-      }
-      const status = checked.value;
-      state.ownership.titleStatus = status;
+    if (step === 5) {
+      let ok = true;
 
-      if (status === 'financed' || status === 'leased') {
-        const lh = (lienholderInput.value || '').trim();
-        if (!lh) {
-          setError(ownershipError, 'Enter lienholder/bank.');
-          return false;
-        }
-        state.ownership.lienholder = lh;
-        state.ownership.payoffAmount = (payoffInput.value || '').trim();
-      } else {
-        state.ownership.lienholder = '';
-        state.ownership.payoffAmount = '';
+      const first = String(el("#first_name").value || "").trim();
+      const last = String(el("#last_name").value || "").trim();
+      const email = String(el("#email").value || "").trim();
+      const zip = String(el("#zip").value || "").trim();
+      const consent = el("#consent")?.checked;
+
+      if (!first) { setError("firstError", "Required."); ok = false; }
+      if (!last) { setError("lastError", "Required."); ok = false; }
+
+      // Simple email validation
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setError("emailError", "Enter a valid email.");
+        ok = false;
       }
-      return true;
+
+      if (!/^\d{5}(-\d{4})?$/.test(zip)) {
+        setError("zipError", "Enter a valid ZIP (e.g., 94107).");
+        ok = false;
+      }
+
+      if (!consent) {
+        setError("consentError", "Please agree to continue.");
+        ok = false;
+      }
+
+      return ok;
     }
 
-    if (stepKey === 'condition') {
-      setError(conditionError, '');
-      const tire = tireSelect.value;
-      if (!tire) {
-        setError(conditionError, 'Select tire condition.');
-        return false;
-      }
-      if (!attestInput.checked) {
-        setError(conditionError, 'Please confirm the condition attestation.');
-        return false;
-      }
-      state.condition.tireCondition = tire;
-      state.condition.attested = true;
-      const issues = $$('.checks input[type="checkbox"]:checked').map(i => i.value);
-      state.condition.issues = issues;
-      return true;
-    }
-
-    if (stepKey === 'media') {
-      setError(mediaError, '');
-
-      const photos = photosInput.files ? Array.from(photosInput.files) : [];
-      const photoCount = photos.length;
-
-      if (photoCount < 4) {
-        setError(mediaError, 'Please upload at least 4 photos.');
-        return false;
-      }
-      state.media.photosCount = photoCount;
-
-      const hasVid = !!(videoInput.files && videoInput.files[0]);
-      state.media.hasVideo = hasVid;
-
-      if (state.competingOffer.has) {
-        const amt = (offerAmount.value || '').trim();
-        const proof = !!(offerProof.files && offerProof.files[0]);
-        if (!amt) {
-          setError(mediaError, 'Enter the competing offer amount.');
-          return false;
-        }
-        if (!proof) {
-          setError(mediaError, 'Upload proof of the competing offer.');
-          return false;
-        }
-        state.competingOffer.amount = amt;
-        state.competingOffer.source = offerSource.value || '';
-        state.competingOffer.hasProof = true;
-      } else {
-        state.competingOffer.amount = '';
-        state.competingOffer.source = '';
-        state.competingOffer.hasProof = false;
-      }
-
-      return true;
-    }
-
-    if (stepKey === 'contact') {
-      setError(contactError, '');
-      const name = (nameInput.value || '').trim();
-      const phone = (phoneInput.value || '').trim();
-      if (!name) {
-        setError(contactError, 'Enter your name.');
-        return false;
-      }
-      if (!phone || phone.replace(/[^\d]/g, '').length < 10) {
-        setError(contactError, 'Enter a valid phone number.');
-        return false;
-      }
-      state.contact.name = name;
-      state.contact.phone = phone;
-      state.contact.email = (emailInput.value || '').trim();
-      state.contact.smsConsent = !!smsConsent.checked;
-      return true;
-    }
-
-    if (stepKey === 'review') {
-      setError(reviewError, '');
-      // Nothing extra to validate here; submit action will show success
+    if (step === 6) {
+      // Final submit click
       return true;
     }
 
     return true;
   }
 
-  function renderReview() {
-    rVin.textContent = state.vin || '—';
-    const d = state.decoded;
-    rDecoded.textContent = d ? [d.year, d.make, d.model].filter(Boolean).join(' ') : '—';
-    rMiles.textContent = state.mileage ? String(state.mileage) : '—';
-    rZip.textContent = state.zip || '—';
-    rTitle.textContent = state.ownership.titleStatus || '—';
-    rIssues.textContent = state.condition.issues.length ? state.condition.issues.join(', ') : 'None reported';
-    rPhotos.textContent = state.media.photosCount ? String(state.media.photosCount) : '0';
-    rOffer.textContent = state.competingOffer.has ? `Yes (${state.competingOffer.amount || '—'})` : 'No';
-    rContact.textContent = state.contact.name ? `${state.contact.name} • ${state.contact.phone}` : '—';
+  function updateNextButtonDisabled() {
+    // Keep the UI snappy: only enforce disable for steps with hard requirements
+    let disable = false;
 
-    const payload = buildPayload();
-    jsonOut.textContent = JSON.stringify(payload, null, 2);
+    if (currentStep === 1) {
+      disable = !isValidVin(String(el("#vin").value || ""));
+    }
+    if (currentStep === 2) {
+      const odoOk = /^\d{1,8}$/.test(String(el("#odometer").value || "").trim()) && Number(el("#odometer").value) > 0;
+      const finOk = !!el('input[name="financing"]:checked');
+      disable = !(odoOk && finOk);
+    }
+    if (currentStep === 3) {
+      const selectsOk =
+        !!el("#accident_history").value &&
+        !!el("#vehicle_condition").value &&
+        !!el("#num_accidents").value &&
+        !!el("#num_keys").value;
+      const radiosOk =
+        !!el('input[name="has_damage"]:checked') &&
+        !!el('input[name="aftermarket"]:checked') &&
+        !!el('input[name="smoked"]:checked');
+      disable = !(selectsOk && radiosOk);
+    }
+    if (currentStep === 5) {
+      const first = String(el("#first_name").value || "").trim();
+      const last = String(el("#last_name").value || "").trim();
+      const email = String(el("#email").value || "").trim();
+      const zip = String(el("#zip").value || "").trim();
+      const consent = el("#consent")?.checked;
+      const ok =
+        first && last &&
+        /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) &&
+        /^\d{5}(-\d{4})?$/.test(zip) &&
+        !!consent;
+      disable = !ok;
+    }
+
+    nextBtn.disabled = disable;
   }
 
-  function buildPayload() {
-    // Note: file uploads are not serialized; we just describe counts in this prototype.
-    return {
-      leadType: 'cash_offer',
-      sellerType: state.sellerType,
-      vehicle: {
-        vin: state.vin,
-        year: state.decoded?.year ?? null,
-        make: state.decoded?.make ?? 'Tesla',
-        model: state.decoded?.model ?? null,
-        mileage: state.mileage || null
-      },
-      location: {
-        zip: state.zip || null
-      },
-      ownership: {
-        titleStatus: state.ownership.titleStatus || null,
-        lienholder: state.ownership.lienholder || null,
-        payoffAmount: state.ownership.payoffAmount || null,
-        hasPayoffLetter: state.ownership.payoffLetter || false
-      },
-      condition: {
-        drivable: state.drivable,
-        tireCondition: state.condition.tireCondition || null,
-        issues: state.condition.issues || [],
-        attestedAccurate: state.condition.attested
-      },
-      competingOffer: {
-        hasOfferToBeat: state.competingOffer.has,
-        source: state.competingOffer.source || null,
-        amount: state.competingOffer.amount || null,
-        hasProof: state.competingOffer.hasProof
-      },
-      media: {
-        photosCount: state.media.photosCount,
-        hasVideo: state.media.hasVideo
-      },
-      contact: state.contact,
-      meta: state.meta
+  function buildReview() {
+    readFormIntoState();
+    updateVehicleDisplays();
+
+    const c = el("#reviewContainer");
+    if (!c) return;
+
+    const decoded = state.decoded || {};
+    const photos = state.photos || {};
+
+    const photoCounts = Object.keys(photos).map(k => ({
+      key: k,
+      count: Array.isArray(photos[k]) ? photos[k].length : 0
+    })).filter(x => x.count > 0);
+
+    c.innerHTML = `
+      <div class="reviewCard">
+        <div class="reviewCard__title">Vehicle</div>
+        <ul class="reviewList">
+          <li class="reviewItem"><span class="reviewItem__k">VIN</span><span class="reviewItem__v">${escapeHtml(decoded.vin || state.vin || "—")}</span></li>
+          <li class="reviewItem"><span class="reviewItem__k">Year</span><span class="reviewItem__v">${escapeHtml(decoded.year || "—")}</span></li>
+          <li class="reviewItem"><span class="reviewItem__k">Make</span><span class="reviewItem__v">${escapeHtml(decoded.make || "—")}</span></li>
+          <li class="reviewItem"><span class="reviewItem__k">Model</span><span class="reviewItem__v">${escapeHtml(decoded.model || "—")}</span></li>
+          <li class="reviewItem"><span class="reviewItem__k">Trim</span><span class="reviewItem__v">${escapeHtml(state.trim || "—")}</span></li>
+          <li class="reviewItem"><span class="reviewItem__k">Color</span><span class="reviewItem__v">${escapeHtml(state.color || "—")}</span></li>
+          <li class="reviewItem"><span class="reviewItem__k">Odometer</span><span class="reviewItem__v">${escapeHtml(state.odometer ? state.odometer + " mi" : "—")}</span></li>
+          <li class="reviewItem"><span class="reviewItem__k">Financing</span><span class="reviewItem__v">${escapeHtml(state.financing || "—")}</span></li>
+        </ul>
+        <div class="reviewActions">
+          <button class="linkBtn" type="button" data-action="jump" data-step="2">Edit</button>
+        </div>
+      </div>
+
+      <div class="reviewCard">
+        <div class="reviewCard__title">Condition</div>
+        <ul class="reviewList">
+          <li class="reviewItem"><span class="reviewItem__k">Accident history</span><span class="reviewItem__v">${escapeHtml(state.accident_history || "—")}</span></li>
+          <li class="reviewItem"><span class="reviewItem__k">Overall</span><span class="reviewItem__v">${escapeHtml(state.vehicle_condition || "—")}</span></li>
+          <li class="reviewItem"><span class="reviewItem__k"># accidents</span><span class="reviewItem__v">${escapeHtml(state.num_accidents || "—")}</span></li>
+          <li class="reviewItem"><span class="reviewItem__k"># keys</span><span class="reviewItem__v">${escapeHtml(state.num_keys || "—")}</span></li>
+          <li class="reviewItem"><span class="reviewItem__k">Damage</span><span class="reviewItem__v">${escapeHtml(state.has_damage || "—")}</span></li>
+          <li class="reviewItem"><span class="reviewItem__k">Aftermarket</span><span class="reviewItem__v">${escapeHtml(state.aftermarket || "—")}</span></li>
+          <li class="reviewItem"><span class="reviewItem__k">Smoked</span><span class="reviewItem__v">${escapeHtml(state.smoked || "—")}</span></li>
+          <li class="reviewItem"><span class="reviewItem__k">Notes</span><span class="reviewItem__v">${escapeHtml(state.notes || "—")}</span></li>
+        </ul>
+        <div class="reviewActions">
+          <button class="linkBtn" type="button" data-action="jump" data-step="3">Edit</button>
+        </div>
+      </div>
+
+      <div class="reviewCard">
+        <div class="reviewCard__title">Photos</div>
+        <ul class="reviewList">
+          <li class="reviewItem"><span class="reviewItem__k">Selected</span><span class="reviewItem__v">${photoCounts.length ? photoCounts.reduce((n,x)=>n+x.count,0) : 0}</span></li>
+          ${photoCounts.length ? photoCounts.map(p => `<li class="reviewItem"><span class="reviewItem__k">${escapeHtml(p.key)}</span><span class="reviewItem__v">${p.count}</span></li>`).join("") : `<li class="reviewItem"><span class="reviewItem__k">Details</span><span class="reviewItem__v">No photos selected</span></li>`}
+        </ul>
+        <div class="reviewActions">
+          <button class="linkBtn" type="button" data-action="jump" data-step="4">Edit</button>
+        </div>
+      </div>
+
+      <div class="reviewCard">
+        <div class="reviewCard__title">Contact</div>
+        <ul class="reviewList">
+          <li class="reviewItem"><span class="reviewItem__k">Name</span><span class="reviewItem__v">${escapeHtml([state.first_name, state.last_name].filter(Boolean).join(" ") || "—")}</span></li>
+          <li class="reviewItem"><span class="reviewItem__k">Email</span><span class="reviewItem__v">${escapeHtml(state.email || "—")}</span></li>
+          <li class="reviewItem"><span class="reviewItem__k">ZIP</span><span class="reviewItem__v">${escapeHtml(state.zip || "—")}</span></li>
+          <li class="reviewItem"><span class="reviewItem__k">Phone</span><span class="reviewItem__v">${escapeHtml(state.phone || "—")}</span></li>
+          <li class="reviewItem"><span class="reviewItem__k">Interests</span><span class="reviewItem__v">${escapeHtml((state.interest || []).join(", ") || "—")}</span></li>
+        </ul>
+        <div class="reviewActions">
+          <button class="linkBtn" type="button" data-action="jump" data-step="5">Edit</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function emailSummary() {
+    readFormIntoState();
+
+    const decoded = state.decoded || {};
+    const subject = `Cash Offer Intake – ${decoded.vin || state.vin || "VIN"}`;
+    const lines = [
+      "ONLY USED TESLA – CASH OFFER INTAKE",
+      "",
+      "VEHICLE",
+      `VIN: ${decoded.vin || state.vin || ""}`,
+      `Year: ${decoded.year || ""}`,
+      `Make: ${decoded.make || ""}`,
+      `Model: ${decoded.model || ""}`,
+      `Trim: ${state.trim || ""}`,
+      `Color: ${state.color || ""}`,
+      `Odometer: ${state.odometer || ""}`,
+      `Financing: ${state.financing || ""}`,
+      "",
+      "CONDITION",
+      `Accident history: ${state.accident_history || ""}`,
+      `Overall condition: ${state.vehicle_condition || ""}`,
+      `# accidents: ${state.num_accidents || ""}`,
+      `# keys: ${state.num_keys || ""}`,
+      `Damage: ${state.has_damage || ""}`,
+      `Aftermarket: ${state.aftermarket || ""}`,
+      `Smoked in: ${state.smoked || ""}`,
+      `Notes: ${state.notes || ""}`,
+      "",
+      "CONTACT",
+      `Name: ${(state.first_name || "")} ${(state.last_name || "")}`.trim(),
+      `Email: ${state.email || ""}`,
+      `ZIP: ${state.zip || ""}`,
+      `Phone: ${state.phone || ""}`,
+      `Interests: ${(state.interest || []).join(", ")}`,
+      "",
+      "PHOTOS",
+      "Photos are not attached in this prototype. (In production, photos would upload and you'd get a review link.)"
+    ];
+
+    // Change this to your real intake inbox later
+    const to = "offers@onlyusedtesla.com";
+    const href =
+      `mailto:${encodeURIComponent(to)}` +
+      `?subject=${encodeURIComponent(subject)}` +
+      `&body=${encodeURIComponent(lines.join("\n"))}`;
+
+    window.location.href = href;
+  }
+
+  function downloadJson() {
+    readFormIntoState();
+
+    const payload = {
+      submitted_at: new Date().toISOString(),
+      ...state
     };
+
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `cash-offer-${(state.decoded?.vin || state.vin || "submission").toLowerCase()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    URL.revokeObjectURL(url);
   }
 
-  // Photo thumbs
-  function renderPhotoThumbs() {
-    if (!photoThumbs) return;
-    photoThumbs.innerHTML = '';
-    const files = photosInput.files ? Array.from(photosInput.files) : [];
-    files.slice(0, 10).forEach((file) => {
-      const url = URL.createObjectURL(file);
-      const div = document.createElement('div');
-      div.className = 'thumb';
-      const img = document.createElement('img');
-      img.src = url;
-      img.alt = 'Photo preview';
-      div.appendChild(img);
-      photoThumbs.appendChild(div);
-    });
+  function startOver() {
+    const ok = window.confirm("Start over? This clears saved entries on this device.");
+    if (!ok) return;
+    try { localStorage.removeItem(STORAGE_KEY); } catch {}
+    state = { __step: 1, photos: {} };
+    // Clear form controls
+    form.reset();
+    // Clear previews
+    elAll("[data-thumbs]").forEach(n => (n.innerHTML = ""));
+    // Reset decoded displays
+    updateVehicleDisplays();
+    showStep(1);
   }
 
-  // Segmented controls
-  function activateSegment(btns, activeBtn) {
-    btns.forEach(b => b.classList.toggle('isActive', b === activeBtn));
+  function handlePickPhoto(category) {
+    const input = el(`input[type="file"][data-photo="${cssEscape(category)}"]`);
+    if (!input) return;
+    input.click();
   }
 
-  sellerBtns.forEach((b) => {
-    b.addEventListener('click', () => {
-      activateSegment(sellerBtns, b);
-      state.sellerType = b.dataset.seller === 'dealer' ? 'dealer' : 'private';
-    });
-  });
+  function handlePhotoChange(category, files) {
+    const list = Array.from(files || []);
+    if (!state.photos) state.photos = {};
+    state.photos[category] = list.map(f => ({
+      name: f.name,
+      size: f.size,
+      type: f.type,
+      lastModified: f.lastModified
+    }));
 
-  drivableBtns.forEach((b) => {
-    b.addEventListener('click', () => {
-      activateSegment(drivableBtns, b);
-      state.drivable = b.dataset.drivable !== 'no';
-    });
-  });
+    // Render thumbnails
+    const thumbs = el(`[data-thumbs="${cssEscape(category)}"]`);
+    if (thumbs) {
+      thumbs.innerHTML = "";
+      list.slice(0, 6).forEach(file => {
+        const wrap = document.createElement("div");
+        wrap.className = "thumb";
+        const img = document.createElement("img");
+        img.alt = `${category} photo`;
+        img.src = URL.createObjectURL(file);
+        wrap.appendChild(img);
+        thumbs.appendChild(wrap);
+      });
+      if (list.length > 6) {
+        const more = document.createElement("div");
+        more.className = "pill";
+        more.textContent = `+${list.length - 6} more`;
+        thumbs.appendChild(more);
+      }
+    }
 
-  payoffLetterBtns.forEach((b) => {
-    b.addEventListener('click', () => {
-      activateSegment(payoffLetterBtns, b);
-      state.ownership.payoffLetter = b.dataset.payoffletter === 'yes';
-    });
-  });
+    saveState({ photos: state.photos });
+  }
 
-  hasOfferBtns.forEach((b) => {
-    b.addEventListener('click', () => {
-      activateSegment(hasOfferBtns, b);
-      const has = b.dataset.hasoffer === 'yes';
-      state.competingOffer.has = has;
-      if (offerWrap) offerWrap.hidden = !has;
-    });
-  });
+  function fillDemoVin() {
+    const vinInput = el("#vin");
+    vinInput.value = DEMO_VIN;
+    vinInput.focus();
+    updateNextButtonDisabled();
+  }
 
-  // Ownership radio -> conditional lien wrap
-  $$('input[name="titleStatus"]').forEach((r) => {
-    r.addEventListener('change', () => {
-      const v = r.value;
-      const show = (v === 'financed' || v === 'leased');
-      if (lienWrap) lienWrap.hidden = !show;
-    });
-  });
-
-  // VIN input formatting + decode
-  function onVinInputChanged(inputEl, decodeEl, errEl) {
-    const v = cleanVin(inputEl.value);
-    inputEl.value = v;
-    if (errEl) setError(errEl, '');
-    if (v.length === 17) {
-      const decoded = decodeTeslaVinBasic(v);
-      setDecodeUI(decodeEl, decoded);
-    } else {
-      setDecodeUI(decodeEl, null);
+  async function pasteVin() {
+    try {
+      const txt = await navigator.clipboard.readText();
+      const vinInput = el("#vin");
+      vinInput.value = normalizeVin(txt).slice(0, 17);
+      vinInput.focus();
+      updateNextButtonDisabled();
+    } catch {
+      setError("vinError", "Paste not available. Long-press the input and paste manually.");
     }
   }
 
-  if (heroVin) {
-    heroVin.addEventListener('input', () => onVinInputChanged(heroVin, heroVinDecode, heroVinError));
-    heroVin.addEventListener('blur', () => onVinInputChanged(heroVin, heroVinDecode, heroVinError));
-  }
-  if (vinInput) {
-    vinInput.addEventListener('input', () => onVinInputChanged(vinInput, vinDecode, vinError));
-    vinInput.addEventListener('blur', () => onVinInputChanged(vinInput, vinDecode, vinError));
+  function submitPrototype() {
+    // In production, replace this with a real POST to your backend and a redirect to a success page.
+    const box = el("#submitSuccess");
+    if (box) box.hidden = false;
+    nextBtn.disabled = true;
+    nextBtn.textContent = "Submitted";
   }
 
-  // Clipboard paste helpers
-  async function pasteInto(inputEl, decodeEl, errEl) {
-    try {
-      if (!navigator.clipboard || !navigator.clipboard.readText) throw new Error('Clipboard API not available');
-      const t = await navigator.clipboard.readText();
-      const extracted = extractVin(t);
-      if (!extracted) {
-        setError(errEl, 'No VIN found in clipboard.');
+  // Helpers
+  function escapeHtml(s) {
+    return String(s ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
+  }
+
+  function cssEscape(s) {
+    // minimal escape for attribute selectors
+    return String(s).replaceAll('"', '\\"');
+  }
+
+  // Wire up events
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-action]");
+    if (!btn) return;
+    const action = btn.getAttribute("data-action");
+
+    if (action === "next") {
+      const ok = validateStep(currentStep);
+      if (!ok) {
+        updateNextButtonDisabled();
         return;
       }
-      inputEl.value = extracted;
-      onVinInputChanged(inputEl, decodeEl, errEl);
-      inputEl.focus();
-    } catch (e) {
-      setError(errEl, 'Paste not available. Long‑press the input and tap Paste.');
-    }
-  }
-
-  if (heroPasteBtn) heroPasteBtn.addEventListener('click', () => pasteInto(heroVin, heroVinDecode, heroVinError));
-  if (pasteVinBtn) pasteVinBtn.addEventListener('click', () => pasteInto(vinInput, vinDecode, vinError));
-
-  // Demo VIN
-  if (demoVinBtn) {
-    demoVinBtn.addEventListener('click', () => {
-      const demo = '5YJSA1E58FF554179';
-      vinInput.value = demo;
-      onVinInputChanged(vinInput, vinDecode, vinError);
-    });
-  }
-
-  // Scanner
-  let scanStream = null;
-  let scanInterval = null;
-  let scanTarget = null;
-
-  async function openScanner(targetInputEl, decodeEl, errEl) {
-    scanTarget = { inputEl: targetInputEl, decodeEl, errEl };
-    setError(scanError, '');
-
-    if (!scanDialog) return;
-
-    // Feature detect
-    if (!('BarcodeDetector' in window)) {
-      setError(errEl, 'Scan not supported on this browser. Paste or type VIN.');
+      if (currentStep === TOTAL_STEPS) {
+        submitPrototype();
+        return;
+      }
+      showStep(currentStep + 1);
       return;
     }
 
-    try {
-      scanDialog.showModal();
-      scanStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment' },
-        audio: false
-      });
-      scanVideo.srcObject = scanStream;
-
-      const detector = new BarcodeDetector({
-        formats: ['code_39', 'code_128', 'qr_code', 'ean_13', 'upc_a']
-      });
-
-      scanInterval = setInterval(async () => {
-        try {
-          const barcodes = await detector.detect(scanVideo);
-          if (!barcodes || !barcodes.length) return;
-          const raw = barcodes[0].rawValue || '';
-          const extracted = extractVin(raw);
-          if (extracted) {
-            scanTarget.inputEl.value = extracted;
-            onVinInputChanged(scanTarget.inputEl, scanTarget.decodeEl, scanTarget.errEl);
-            closeScanner();
-          }
-        } catch (err) {
-          // Ignore detection errors but show once if needed
-        }
-      }, 300);
-    } catch (e) {
-      setError(scanError, 'Camera access failed. Paste or type VIN.');
+    if (action === "back") {
+      if (currentStep > 1) showStep(currentStep - 1);
+      return;
     }
-  }
 
-  function closeScanner() {
-    try { if (scanDialog && scanDialog.open) scanDialog.close(); } catch(e){}
-    if (scanInterval) {
-      clearInterval(scanInterval);
-      scanInterval = null;
+    if (action === "startOver") {
+      startOver();
+      return;
     }
-    if (scanStream) {
-      scanStream.getTracks().forEach(t => t.stop());
-      scanStream = null;
+
+    if (action === "fillDemo") {
+      fillDemoVin();
+      return;
     }
-  }
 
-  if (scanCloseBtn) scanCloseBtn.addEventListener('click', closeScanner);
-  if (scanDialog) scanDialog.addEventListener('close', closeScanner);
+    if (action === "pasteVin") {
+      pasteVin();
+      return;
+    }
 
-  if (heroScanBtn) heroScanBtn.addEventListener('click', () => openScanner(heroVin, heroVinDecode, heroVinError));
-  if (scanVinBtn) scanVinBtn.addEventListener('click', () => openScanner(vinInput, vinDecode, vinError));
+    if (action === "pickPhoto") {
+      const category = btn.getAttribute("data-photo");
+      handlePickPhoto(category);
+      return;
+    }
 
-  // Hero submit -> set VIN and jump into wizard
-  if (heroVinForm) {
-    heroVinForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      setError(heroVinError, '');
-      const v = cleanVin(heroVin.value);
-      heroVin.value = v;
+    if (action === "downloadJson") {
+      downloadJson();
+      return;
+    }
 
-      if (v.length !== 17) {
-        setError(heroVinError, 'VIN must be 17 characters.');
-        return;
-      }
+    if (action === "emailSummary") {
+      emailSummary();
+      return;
+    }
 
-      // Push into wizard VIN input + state, then jump to Basics
-      vinInput.value = v;
-      onVinInputChanged(vinInput, vinDecode, vinError);
-      state.vin = v;
-      state.decoded = decodeTeslaVinBasic(v);
+    if (action === "jump") {
+      const step = Number(btn.getAttribute("data-step") || "1");
+      showStep(step);
+      return;
+    }
+  });
 
-      showStep(1); // Basics
-      scrollToWizard();
+  // Keep state saved
+  form.addEventListener("input", () => {
+    readFormIntoState();
+    updateNextButtonDisabled();
+  });
+  form.addEventListener("change", () => {
+    readFormIntoState();
+    updateNextButtonDisabled();
+  });
+
+  // File inputs
+  elAll('input[type="file"][data-photo]').forEach(input => {
+    input.addEventListener("change", () => {
+      const category = input.getAttribute("data-photo");
+      handlePhotoChange(category, input.files);
+    });
+  });
+
+  // Initial hydrate + step restore
+  hydrateInputsFromState();
+  const startingStep = Number(state.__step || 1);
+  showStep(startingStep, { scroll: true });
+
+  // Improve VIN input UX: uppercase as user types
+  const vinInput = el("#vin");
+  if (vinInput) {
+    vinInput.addEventListener("input", () => {
+      const v = normalizeVin(vinInput.value);
+      vinInput.value = v.slice(0, 17);
+      updateNextButtonDisabled();
     });
   }
 
-  // Photos thumbs
-  if (photosInput) photosInput.addEventListener('change', renderPhotoThumbs);
-
-  // Back/Next logic
-  if (backBtn) {
-    backBtn.addEventListener('click', () => {
-      showStep(currentStep - 1);
-      scrollToWizard();
-    });
-  }
-
-  if (nextBtn) {
-    nextBtn.addEventListener('click', () => {
-      const stepKey = steps[currentStep].dataset.step;
-
-      if (!validateCurrentStep()) return;
-
-      if (stepKey === 'review') {
-        // "Submit"
-        showStep(steps.findIndex(s => s.dataset.step === 'success'));
-        scrollToWizard();
-        return;
-      }
-
-      showStep(currentStep + 1);
-      scrollToWizard();
-    });
-  }
-
-  // Copy / download JSON
-  if (copyJsonBtn) {
-    copyJsonBtn.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(jsonOut.textContent || '');
-        copyJsonBtn.textContent = 'Copied';
-        setTimeout(() => (copyJsonBtn.textContent = 'Copy'), 900);
-      } catch (e) {
-        // ignore
-      }
-    });
-  }
-
-  if (downloadJsonBtn) {
-    downloadJsonBtn.addEventListener('click', () => {
-      try {
-        const blob = new Blob([jsonOut.textContent || ''], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'cash-offer-lead.json';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-      } catch (e) {}
-    });
-  }
-
-  // Restart
-  if (restartBtn) {
-    restartBtn.addEventListener('click', () => {
-      window.location.hash = '#start';
-      window.location.reload();
-    });
-  }
-
-  // Initial step
-  showStep(0);
 })();

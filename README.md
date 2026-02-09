@@ -1,58 +1,49 @@
-# Cash Offer Flow (Demo)
+# onlyusedtesla-cash-offer-ui (static prototype)
 
-Mobile-first multi-step intake flow for **Only Used Tesla** cash-offer leads.
+A **mobile-first, grayscale, “fat-finger”** UI prototype for your cash offer intake flow.
 
-This is a **static HTML/CSS/JS** prototype you can drop into a GitHub repo to test the flow quickly.
+This is intentionally **static (no backend)** so you can drop it into a repo and enable **GitHub Pages** for quick review with your dev team.
 
-## What it includes
+## What’s included
 
-- Seller type: **Private** vs **Dealer**
-- VIN required (with:
-  - **Paste** button (clipboard)
-  - **Scan** button (BarcodeDetector API when supported)
-  - VIN photo fallback)
-- Basics: mileage + ZIP + (optional) device location capture
-- Title / payoff: title-in-hand vs financed vs leased + lienholder
-- Condition: damage + windshield + **tire condition** + attestation
-- Media: photo uploads (requires **4+** photos) + optional walkaround video
-- “Beat my offer” optional section with required proof upload
-- Contact info
-- On submit: renders a **dealer-ready JSON payload** and allows copy/download
+- 6-step flow (VIN → Vehicle → Condition → Photos → Contact → Review)
+- Progress bar + step label
+- Back/Next with sticky bottom action bar
+- Basic VIN decode (year/make/model) + “Use demo VIN” button:
+  - Demo VIN: `5YJSA1E58TF554179`
+- Photo picker UI + thumbnail previews (on-device only)
+- Review screen that summarizes everything
+- “Download summary (.json)” + “Email summary (mailto:)” buttons
+
+> Note: Photos are **not uploaded** anywhere in this prototype.
+> In production, your devs will replace the submit step with a real endpoint that stores the form + photos and emails you a review link.
 
 ## Run locally
 
-Because some browser features (camera/clipboard) require a “secure context”, you should run it from a local server:
+Just open `index.html` in a browser.
+
+Optional (recommended) local server:
 
 ```bash
-cd cash-offer-flow
+# from the repo root
 python3 -m http.server 8080
 ```
 
-Then open:
+Then visit `http://localhost:8080`
 
-- http://localhost:8080
+## Deploy to GitHub Pages
 
-### Notes
+1. Create a GitHub repo (suggested name below)
+2. Upload these files
+3. Settings → Pages → Deploy from branch → `/ (root)`
+4. Done
 
-- VIN scanning uses the `BarcodeDetector` API. It works best in Chrome/Edge on mobile and may not work on iOS Safari.
-- Clipboard paste can be blocked by browser permissions. If blocked, users can still long-press in the VIN field and paste.
+## Suggested repo name
 
-## Wiring to your backend
-
-Right now this demo **does not** POST anywhere. It just builds the JSON.
-
-In production, you’d typically:
-
-- `POST /api/leads` (lead JSON + media uploads)
-- Open secure chat
-- Route lead to nearby dealers first (radius logic)
+`onlyusedtesla-cash-offer-ui`
 
 ## Files
 
-- `index.html` – UI + wizard structure
-- `styles.css` – mobile-first styling
-- `app.js` – flow logic + validation + JSON output
-
----
-
-Only Used Tesla — independent Tesla community business since 2017.
+- `index.html`
+- `assets/styles.css`
+- `assets/app.js`
